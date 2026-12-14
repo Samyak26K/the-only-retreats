@@ -7,6 +7,7 @@ import { ArrowRight } from "lucide-react";
 import { FooterSection } from "@/components/sections/Footer";
 import { Container } from "@/components/ui/Container";
 import { valleys } from "@/lib/content/valleys";
+import { pageMetadata, seoDescription } from "@/lib/site";
 
 export const dynamic = "force-static";
 export const revalidate = 3600;
@@ -25,10 +26,14 @@ export async function generateMetadata({
     return {};
   }
 
-  return {
-    title: valley.name + " — The Only Retreats",
-    description: valley.editorialTitle,
-  };
+  return pageMetadata(
+    valley.name,
+    seoDescription(
+      valley.shortDescription,
+      `${valley.editorialTitle} Discover the landscape, altitude and traditions of ${valley.name}.`,
+    ),
+    `/valleys/${valley.slug}`,
+  );
 }
 
 export default async function ValleyPage({ params }: ValleyPageProps) {

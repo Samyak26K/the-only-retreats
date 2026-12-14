@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { ProductCompliance } from "@/components/product-detail/ProductCompliance";
@@ -12,6 +12,7 @@ import { ProductWhyExists } from "@/components/product-detail/ProductWhyExists";
 import { FooterSection } from "@/components/sections/Footer";
 import { getProductBySlug } from "@/lib/content/product";
 import { prisma } from "@/lib/prisma";
+import { plainText, seoDescription, SITE_NAME, SITE_URL } from "@/lib/site";
 import { getPublishedProductBySlug } from "@/lib/storefront/products";
 
 export const dynamic = "force-static";
@@ -24,7 +25,14 @@ type ProductPageProps = {
 export async function generateStaticParams() {
   try {
     const products = await prisma.product.findMany({
-      where: { status: { in: ["ACTIVE", "SEASONAL"] } },
+      where: {
+        status: { in: ["ACTIVE", "SEASONAL"] },
+        OR: [
+          { brand: { in: ["Himalayan", "The Only Retreats"] } },
+          { brand: null },
+          { brand: "" },
+        ],
+      },
       select: { slug: true },
     });
     return products.map((product) => ({ slug: product.slug }));
@@ -43,21 +51,36 @@ export async function generateMetadata({
   if (!product) {
     return {};
   }
+  if (product.brand === "Dhatu") redirect(`/dhatu/products/${slug}`);
+  if (product.brand === "Divya") redirect(`/divya/products/${slug}`);
+
+  const description = seoDescription(
+    product.story.body || product.tagline,
+    `Discover ${product.name}, thoughtfully sourced by ${SITE_NAME}.`,
+  );
+  const image =
+    product.media.find((item) => item.type === "image")?.src ??
+    "/opengraph-image";
+  const url = `${SITE_URL}/products/${product.slug}`;
 
   return {
-    title: product.seo.title,
-    description: product.seo.description,
+    title: product.name,
+    description,
+    alternates: { canonical: url },
     openGraph: {
-      title: product.seo.title,
-      description: product.seo.description,
-      url: `/products/${product.slug}`,
-      images: product.seo.ogImage ? [{ url: product.seo.ogImage }] : undefined,
+      title: product.name,
+      description,
+      url,
+      siteName: SITE_NAME,
+      locale: "en_IN",
+      type: "website",
+      images: [{ url: image }],
     },
     twitter: {
       card: "summary_large_image",
-      title: product.seo.title,
-      description: product.seo.description,
-      images: product.seo.ogImage ? [product.seo.ogImage] : undefined,
+      title: product.name,
+      description,
+      images: [image],
     },
   };
 }
@@ -70,6 +93,55 @@ export default async function ProductPage({ params }: ProductPageProps) {
   if (!product) {
     notFound();
   }
+  if (product.brand === "Dhatu") redirect(`/dhatu/products/${slug}`);
+  if (product.brand === "Divya") redirect(`/divya/products/${slug}`);
+
+  const productDescription = seoDescription(
+    plainText(product.story.body || product.tagline),
+    `Discover ${product.name}, thoughtfully sourced by ${SITE_NAME}.`,
+  );
+  const productImages = product.media
+    .filter((item) => item.type === "image")
+    .map((item) => item.src);
+  const productUrl = `${SITE_URL}/products/${product.slug}`;
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: productDescription,
+    image: productImages,
+    sku: product.variants[0]?.sku ?? product.id,
+    brand: { "@type": "Brand", name: product.brand || SITE_NAME },
+    offers: product.variants.map((variant) => ({
+      "@type": "Offer",
+      sku: variant.sku,
+      price: variant.price,
+      priceCurrency: "INR",
+      availability: variant.inStock
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
+      url: productUrl,
+    })),
+  };
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Products",
+        item: `${SITE_URL}/products`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: product.name,
+        item: productUrl,
+      },
+    ],
+  };
 
   const showJourney =
     product.slug.includes("honey") ||
@@ -97,6 +169,18 @@ export default async function ProductPage({ params }: ProductPageProps) {
       }
     >
       <>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
         <div id="page-top" />
         <ProductHero product={product} />
         <ProductWhyExists product={product} />

@@ -11,6 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Admin",
   description: "Internal administration for The Only Retreats",
+  robots: { index: false, follow: false },
 };
 
 const navigation = [

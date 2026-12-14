@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { FooterSection } from "@/components/sections/Footer";
 import { prisma } from "@/lib/prisma";
 import { sanitizeArticleHtml } from "@/lib/articles/sanitize-article-html";
+import { seoDescription, SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const revalidate = 60;
 
@@ -23,20 +24,42 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       seoDescription: true,
       excerpt: true,
       coverImageUrl: true,
+      publishedAt: true,
+      createdAt: true,
     },
   });
-  if (!article) return {};
+  if (!article) notFound();
 
-  const title = article.seoTitle ?? `${article.title} | The Only Retreats`;
-  const description = article.seoDescription ?? article.excerpt ?? "";
+  const title = (article.seoTitle ?? article.title).replace(
+    /\s*\|\s*The Only Retreats$/i,
+    "",
+  );
+  const description = seoDescription(
+    article.seoDescription ?? article.excerpt,
+    `Read ${article.title} in the ${SITE_NAME} Himalayan journal.`,
+  );
+  const url = `${SITE_URL}/articles/${slug}`;
+  const image = article.coverImageUrl ?? "/opengraph-image";
 
   return {
     title,
     description,
+    alternates: { canonical: url },
     openGraph: {
-      title: article.seoTitle ?? article.title,
+      title,
       description,
-      images: article.coverImageUrl ? [{ url: article.coverImageUrl }] : [],
+      url,
+      siteName: SITE_NAME,
+      locale: "en_IN",
+      type: "article",
+      publishedTime: (article.publishedAt ?? article.createdAt).toISOString(),
+      images: [{ url: image }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image],
     },
   };
 }
@@ -48,6 +71,31 @@ export default async function ArticlePage({ params }: Props) {
   });
 
   if (!article) notFound();
+
+  const articleDescription = seoDescription(
+    article.seoDescription ?? article.excerpt,
+    `Read ${article.title} in the ${SITE_NAME} Himalayan journal.`,
+  );
+  const articleUrl = `${SITE_URL}/articles/${article.slug}`;
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: article.seoTitle ?? article.title,
+    description: articleDescription,
+    image: article.coverImageUrl ?? `${SITE_URL}/opengraph-image`,
+    datePublished: (article.publishedAt ?? article.createdAt).toISOString(),
+    dateModified: article.updatedAt.toISOString(),
+    author: { "@type": "Person", name: "Rugved" },
+    publisher: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/logo.png`,
+      },
+    },
+    mainEntityOfPage: { "@type": "WebPage", "@id": articleUrl },
+  };
 
   const relatedProduct = article.featuredProduct
     ? await prisma.product.findUnique({
@@ -69,6 +117,12 @@ export default async function ArticlePage({ params }: Props) {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(articleJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <div className="h-(--navbar-height-mobile) md:h-(--navbar-height-tablet) lg:h-(--navbar-height-desktop)" />
 
       {article.coverImageUrl ? (

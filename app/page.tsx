@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { CertificationBandSection } from "@/components/sections/CertificationBand";
 import { CollectionSection } from "@/components/sections/Collection";
 import { BharatBhumiSection } from "@/components/sections/BharatBhumi";
@@ -8,6 +10,11 @@ import { HeritageSection } from "@/components/sections/Heritage";
 import { HeroSection } from "@/components/sections/Hero";
 import { OriginsSection } from "@/components/sections/Origins";
 import { RevealOnScroll } from "@/components/shared/RevealOnScroll";
+import { SITE_NAME, SITE_SAME_AS, SITE_URL } from "@/lib/site";
+
+export const metadata: Metadata = {
+  alternates: { canonical: SITE_URL },
+};
 
 export default function HomePage() {
   return (
@@ -20,35 +27,35 @@ export default function HomePage() {
             "@graph": [
               {
                 "@type": "Organization",
-                "@id": "https://theonlyretreats.com/#organization",
-                name: "The Only Retreats",
-                url: "https://theonlyretreats.com",
+                "@id": `${SITE_URL}/#organization`,
+                name: SITE_NAME,
+                url: SITE_URL,
+                sameAs: SITE_SAME_AS,
                 logo: {
                   "@type": "ImageObject",
-                  url: "https://theonlyretreats.com/logo.png",
+                  url: `${SITE_URL}/logo.png`,
                 },
                 description:
                   "Authentic Himalayan nourishment — raw honey, Bilona ghee, Shilajit and heritage foods sourced directly from high-altitude valleys.",
                 brand: {
                   "@type": "Brand",
-                  name: "The Only Retreats",
+                  name: SITE_NAME,
                 },
               },
               {
                 "@type": "WebSite",
-                "@id": "https://theonlyretreats.com/#website",
-                url: "https://theonlyretreats.com",
-                name: "The Only Retreats",
+                "@id": `${SITE_URL}/#website`,
+                url: SITE_URL,
+                name: SITE_NAME,
                 description: "Not mass produced. Only preserved.",
                 publisher: {
-                  "@id": "https://theonlyretreats.com/#organization",
+                  "@id": `${SITE_URL}/#organization`,
                 },
                 potentialAction: {
                   "@type": "SearchAction",
                   target: {
                     "@type": "EntryPoint",
-                    urlTemplate:
-                      "https://theonlyretreats.com/products?q={search_term_string}",
+                    urlTemplate: `${SITE_URL}/products?q={search_term_string}`,
                   },
                   "query-input": "required name=search_term_string",
                 },

@@ -1,9 +1,12 @@
 import { FooterSection } from "@/components/sections/Footer";
 import { Container } from "@/components/ui/Container";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata = {
-  title: "Privacy Policy — The Only Retreats",
-};
+export const metadata = pageMetadata(
+  "Privacy Policy",
+  "Learn how The Only Retreats collects, uses and protects your personal information when you browse or shop with us.",
+  "/privacy",
+);
 
 export default function PrivacyPage() {
   return (

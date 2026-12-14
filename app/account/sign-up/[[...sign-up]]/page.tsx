@@ -1,6 +1,14 @@
+import type { Metadata } from "next";
 import { SignUp } from "@clerk/nextjs";
 
 import { Container } from "@/components/ui/Container";
+import { pageMetadata } from "@/lib/site";
+
+export const metadata: Metadata = pageMetadata(
+  "Create an Account",
+  "Create a The Only Retreats account to save your details and track orders.",
+  "/account/sign-up",
+);
 
 export default function CustomerSignUpPage() {
   return (

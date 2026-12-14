@@ -1,7 +1,15 @@
+import type { Metadata } from "next";
 import { SignIn } from "@clerk/nextjs";
 
 import { Container } from "@/components/ui/Container";
 import { Heading } from "@/components/ui/Heading";
+import { pageMetadata } from "@/lib/site";
+
+export const metadata: Metadata = pageMetadata(
+  "Admin Sign In",
+  "Sign in to access The Only Retreats internal operations console.",
+  "/sign-in",
+);
 
 export default function SignInPage() {
   return (

@@ -1,9 +1,12 @@
 import { Container } from "@/components/ui/Container";
 import { FooterSection } from "@/components/sections/Footer";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata = {
-  title: "Cancellation Policy — The Only Retreats",
-};
+export const metadata = pageMetadata(
+  "Cancellation Policy",
+  "Understand how to request an order cancellation and what to expect from The Only Retreats.",
+  "/cancellation",
+);
 
 export default function CancellationPage() {
   return (

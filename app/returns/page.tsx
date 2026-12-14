@@ -1,9 +1,12 @@
 import { FooterSection } from "@/components/sections/Footer";
 import { Container } from "@/components/ui/Container";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata = {
-  title: "Returns & Refunds — The Only Retreats",
-};
+export const metadata = pageMetadata(
+  "Returns and Refunds",
+  "Review The Only Retreats return, replacement and refund policy before placing an order.",
+  "/returns",
+);
 
 export default function ReturnsPage() {
   return (

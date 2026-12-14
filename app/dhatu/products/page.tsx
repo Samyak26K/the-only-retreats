@@ -5,12 +5,13 @@ import { Suspense } from "react";
 import { DhatuProductsGrid } from "@/components/dhatu/DhatuProductsGrid";
 import { Container } from "@/components/ui/Container";
 import { prisma } from "@/lib/prisma";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Collection — Tridhatu Kosh | The Only Retreats",
-  description:
-    "Handcrafted copper and brass products from Indian artisan traditions.",
-};
+export const metadata: Metadata = pageMetadata(
+  "Tridhatu Kosh Collection",
+  "Discover handcrafted copper, brass and kansa pieces shaped by Indian metalworking traditions.",
+  "/dhatu/products",
+);
 
 export default async function DhatuProductsPage() {
   const products = await prisma.product.findMany({

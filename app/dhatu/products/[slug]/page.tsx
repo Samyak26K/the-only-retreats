@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { DhatuProductHero } from "@/components/dhatu/DhatuProductHero";
 import { DhatuProductSections } from "@/components/dhatu/DhatuProductSections";
 import { prisma } from "@/lib/prisma";
+import { plainText, seoDescription, SITE_NAME, SITE_URL } from "@/lib/site";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -14,12 +15,49 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await prisma.product.findUnique({
     where: { slug },
-    select: { name: true, shortDescription: true },
+    select: {
+      name: true,
+      brand: true,
+      shortDescription: true,
+      longDescription: true,
+      media: {
+        where: {
+          OR: [{ type: null }, { type: { not: "video", mode: "insensitive" } }],
+        },
+        orderBy: { sortOrder: "asc" },
+        take: 1,
+        select: { url: true, type: true },
+      },
+    },
   });
-  if (!product) return {};
+  if (!product || product.brand !== "Dhatu") return {};
+  const description = seoDescription(
+    plainText(product.longDescription || product.shortDescription),
+    `Discover ${product.name}, handcrafted for The Only Retreats.`,
+  );
+  const url = `${SITE_URL}/dhatu/products/${slug}`;
+  const image =
+    product.media.find((media) => media.type?.toLowerCase() !== "video")?.url ??
+    "/opengraph-image";
   return {
-    title: `${product.name} — Tridhatu Kosh | The Only Retreats`,
-    description: product.shortDescription ?? "",
+    title: product.name,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      title: product.name,
+      description,
+      url,
+      siteName: SITE_NAME,
+      locale: "en_IN",
+      type: "website",
+      images: [{ url: image }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: product.name,
+      description,
+      images: [image],
+    },
   };
 }
 
@@ -32,6 +70,12 @@ export default async function DhatuProductPage({ params }: Props) {
       variants: {
         where: { status: "ACTIVE" },
         orderBy: { netQuantity: "asc" },
+        include: {
+          inventoryItems: {
+            where: { status: "ACTIVE" },
+            select: { quantityOnHand: true, quantityReserved: true },
+          },
+        },
       },
       media: {
         orderBy: { sortOrder: "asc" },
@@ -41,6 +85,62 @@ export default async function DhatuProductPage({ params }: Props) {
   });
 
   if (!product || product.brand !== "Dhatu") notFound();
+
+  const productDescription = seoDescription(
+    plainText(product.longDescription || product.shortDescription),
+    `Discover ${product.name}, handcrafted for The Only Retreats.`,
+  );
+  const productImages = product.media
+    .filter((media) => media.type?.toLowerCase() !== "video")
+    .map((media) => media.url);
+  const productUrl = `${SITE_URL}/dhatu/products/${product.slug}`;
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: productDescription,
+    image: productImages,
+    sku: product.variants[0]?.sku ?? product.id,
+    brand: { "@type": "Brand", name: "Dhatu" },
+    offers: product.variants.map((variant) => {
+      const availableStock = variant.inventoryItems.reduce(
+        (total, item) =>
+          total + Number(item.quantityOnHand) - Number(item.quantityReserved),
+        0,
+      );
+
+      return {
+        "@type": "Offer",
+        sku: variant.sku,
+        price: Number(variant.sellingPrice),
+        priceCurrency: "INR",
+        availability:
+          availableStock > 0
+            ? "https://schema.org/InStock"
+            : "https://schema.org/OutOfStock",
+        url: productUrl,
+      };
+    }),
+  };
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Products",
+        item: `${SITE_URL}/products`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: product.name,
+        item: productUrl,
+      },
+    ],
+  };
 
   const related = await prisma.product.findMany({
     where: {
@@ -77,7 +177,7 @@ export default async function DhatuProductPage({ params }: Props) {
     })),
     images: product.media.map((m) => ({
       url: m.url,
-      alt: m.alt,
+      alt: m.alt?.trim() || `${product.name} – The Only Retreats`,
     })),
     altitude: product.passport?.altitude ?? null,
     region: product.passport?.region ?? null,
@@ -85,6 +185,18 @@ export default async function DhatuProductPage({ params }: Props) {
 
   return (
     <div style={{ backgroundColor: "#1A1210" }} className="min-h-screen">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* Navbar */}
       <nav
         className="fixed top-0 right-0 left-0 z-50 flex items-center justify-between px-6 py-4"
@@ -198,7 +310,7 @@ export default async function DhatuProductPage({ params }: Props) {
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={r.media[0].url}
-                          alt={r.name}
+                          alt={`${r.name} – The Only Retreats`}
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
                       ) : (

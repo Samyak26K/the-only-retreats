@@ -1,9 +1,12 @@
 import { FooterSection } from "@/components/sections/Footer";
 import { Container } from "@/components/ui/Container";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata = {
-  title: "Terms of Service — The Only Retreats",
-};
+export const metadata = pageMetadata(
+  "Terms of Service",
+  "Read the terms that apply when you access The Only Retreats website, products and services.",
+  "/terms",
+);
 
 export default function TermsPage() {
   return (

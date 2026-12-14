@@ -1,4 +1,5 @@
 import { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -6,9 +7,17 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/admin/", "/cart", "/checkout", "/account"],
+        disallow: [
+          "/admin",
+          "/api",
+          "/checkout",
+          "/cart",
+          "/account",
+          "/sign-in",
+          "/sign-up",
+        ],
       },
     ],
-    sitemap: "https://theonlyretreats.com/sitemap.xml",
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

@@ -1,8 +1,16 @@
+import type { Metadata } from "next";
+
 import { Container } from "@/components/ui/Container";
 import { ProductsGrid } from "@/components/product/ProductsGrid";
 import { prisma } from "@/lib/prisma";
+import { pageMetadata } from "@/lib/site";
 
 export const revalidate = 3600;
+export const metadata: Metadata = pageMetadata(
+  "Himalayan Products",
+  "Explore raw Himalayan honey, Bilona ghee and heritage foods sourced directly from high-altitude valleys.",
+  "/products",
+);
 
 export default async function ProductsPage() {
   const products = await prisma.product.findMany({

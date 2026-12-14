@@ -1,9 +1,12 @@
 import { Container } from "@/components/ui/Container";
 import { FooterSection } from "@/components/sections/Footer";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata = {
-  title: "Cookie Policy — The Only Retreats",
-};
+export const metadata = pageMetadata(
+  "Cookie Policy",
+  "Learn how The Only Retreats uses cookies and similar technologies on this website.",
+  "/cookies",
+);
 
 export default function CookiePage() {
   return (

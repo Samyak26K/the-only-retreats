@@ -1,9 +1,12 @@
 import { Container } from "@/components/ui/Container";
 import { FooterSection } from "@/components/sections/Footer";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata = {
-  title: "Shipping Policy — The Only Retreats",
-};
+export const metadata = pageMetadata(
+  "Shipping Policy",
+  "Find information about delivery timelines, shipping coverage and order dispatch from The Only Retreats.",
+  "/shipping",
+);
 
 export default function ShippingPage() {
   return (

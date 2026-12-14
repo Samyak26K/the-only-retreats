@@ -5,11 +5,13 @@ import Link from "next/link";
 import { FooterSection } from "@/components/sections/Footer";
 import { Container } from "@/components/ui/Container";
 import { founderContent } from "@/lib/content/founder";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Our Story — The Only Retreats",
-  description: "How The Only Retreats began, and why origin matters.",
-};
+export const metadata: Metadata = pageMetadata(
+  "Our Story",
+  "Discover why The Only Retreats begins with Himalayan origins, local traditions and the people who preserve them.",
+  "/our-story",
+);
 
 export default function OurStoryPage() {
   return (

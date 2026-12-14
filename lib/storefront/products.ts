@@ -80,11 +80,12 @@ function mapMedia(
     url: string;
     alt: string | null;
   }>,
+  fallbackAlt: string,
 ): ProductMedia[] {
   return media
     .filter((item) => item.url.trim().length > 0)
     .map((item) => {
-      const alt = item.alt?.trim() || "";
+      const alt = item.alt?.trim() || fallbackAlt;
 
       if (item.type?.trim().toLowerCase() === "video") {
         return {
@@ -224,6 +225,7 @@ export const getPublishedProductBySlug = cache(
         id: true,
         name: true,
         slug: true,
+        brand: true,
         status: true,
         featured: true,
         currency: true,
@@ -294,11 +296,12 @@ export const getPublishedProductBySlug = cache(
     }
 
     const origin = formatOrigin(product.primaryOrigin);
-    const media = mapMedia(product.media);
+    const productImageAlt = `${product.name} – The Only Retreats`;
+    const media = mapMedia(product.media, productImageAlt);
     const mappedVariants = mapVariants(product.variants);
     const firstImage = media.find((item) => item.type === "image");
     const heroSrc = firstImage?.src ?? FALLBACK_HERO_IMAGE;
-    const heroAlt = firstImage?.alt || product.name;
+    const heroAlt = firstImage?.alt || productImageAlt;
     const storyBody =
       product.longDescription?.trim() || product.shortDescription?.trim() || "";
 
@@ -396,6 +399,7 @@ export const getPublishedProductBySlug = cache(
       id: product.id,
       slug: product.slug,
       name: product.name,
+      brand: product.brand?.trim() || "The Only Retreats",
       tagline: product.shortDescription?.trim() || product.name,
       category: mapCategory(product.category?.slug),
       currency: product.currency,

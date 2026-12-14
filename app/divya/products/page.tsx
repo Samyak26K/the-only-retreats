@@ -4,10 +4,13 @@ import Link from "next/link";
 import { DivyaProductsGrid } from "@/components/divya/DivyaProductsGrid";
 import { Container } from "@/components/ui/Container";
 import { prisma } from "@/lib/prisma";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Collection — Divya | The Only Retreats",
-};
+export const metadata: Metadata = pageMetadata(
+  "Divya Collection",
+  "Explore Divya's sacred wellness offerings, rooted in Vedic tradition and thoughtfully selected by The Only Retreats.",
+  "/divya/products",
+);
 
 export default async function DivyaProductsPage() {
   const products = await prisma.product.findMany({

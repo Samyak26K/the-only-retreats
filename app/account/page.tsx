@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { currentUser } from "@clerk/nextjs/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -8,6 +9,13 @@ import { WishlistSection } from "@/components/account/WishlistSection";
 import { SignOutButton } from "@/components/shared/SignOutButton";
 import { Container } from "@/components/ui/Container";
 import { prisma } from "@/lib/prisma";
+import { pageMetadata } from "@/lib/site";
+
+export const metadata: Metadata = pageMetadata(
+  "Your Account",
+  "Manage your account details, saved addresses, wishlist and orders with The Only Retreats.",
+  "/account",
+);
 
 function statusColor(status: string) {
   switch (status) {

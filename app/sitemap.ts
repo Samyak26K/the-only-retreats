@@ -1,113 +1,70 @@
 import { MetadataRoute } from "next";
+
 import { prisma } from "@/lib/prisma";
+import { SITE_URL } from "@/lib/site";
+import { valleys } from "@/lib/content/valleys";
+
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://theonlyretreats.com";
+  const [products, articles] = await Promise.all([
+    prisma.product.findMany({
+      where: { status: "ACTIVE" },
+      select: { slug: true, updatedAt: true, brand: true },
+    }),
+    prisma.article.findMany({
+      where: { status: "PUBLISHED" },
+      select: { slug: true, updatedAt: true },
+    }),
+  ]);
 
-  // Fetch all active products
-  const products = await prisma.product.findMany({
-    where: { status: { in: ["ACTIVE", "SEASONAL"] } },
-    select: { slug: true, updatedAt: true, brand: true },
-  });
-
-  // TOR food products
-  const torProducts = products
-    .filter((p) => !["Dhatu", "Divya"].includes(p.brand ?? ""))
-    .map((p) => ({
-      url: `${baseUrl}/products/${p.slug}`,
-      lastModified: p.updatedAt,
-      changeFrequency: "weekly" as const,
-      priority: 0.8,
-    }));
-
-  // Dhatu products
-  const dhatuProducts = products
-    .filter((p) => p.brand === "Dhatu")
-    .map((p) => ({
-      url: `${baseUrl}/dhatu/products/${p.slug}`,
-      lastModified: p.updatedAt,
-      changeFrequency: "weekly" as const,
-      priority: 0.7,
-    }));
-
-  // Divya products
-  const divyaProducts = products
-    .filter((p) => p.brand === "Divya")
-    .map((p) => ({
-      url: `${baseUrl}/divya/products/${p.slug}`,
-      lastModified: p.updatedAt,
-      changeFrequency: "weekly" as const,
-      priority: 0.7,
-    }));
-
-  const staticPages: MetadataRoute.Sitemap = [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/products`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/dhatu`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/dhatu/products`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/divya`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/divya/products`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/our-story`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/privacy`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/terms`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/returns`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/shipping`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.3,
-    },
+  const staticPaths = [
+    "/",
+    "/products",
+    "/dhatu",
+    "/dhatu/products",
+    "/divya",
+    "/divya/products",
+    "/articles",
+    "/our-story",
+    "/privacy",
+    "/terms",
+    "/returns",
+    "/shipping",
+    "/cancellation",
+    "/cookies",
+    ...valleys.map((valley) => `/valleys/${valley.slug}`),
   ];
 
-  return [...staticPages, ...torProducts, ...dhatuProducts, ...divyaProducts];
+  const staticPages: MetadataRoute.Sitemap = staticPaths.map((path) => ({
+    url: `${SITE_URL}${path}`,
+    lastModified: new Date(),
+    changeFrequency: "monthly",
+    priority: path === "/" ? 1 : 0.6,
+  }));
+
+  const productPages: MetadataRoute.Sitemap = products.map((product) => {
+    const brandPath =
+      product.brand === "Dhatu"
+        ? "/dhatu/products"
+        : product.brand === "Divya"
+          ? "/divya/products"
+          : "/products";
+
+    return {
+      url: `${SITE_URL}${brandPath}/${product.slug}`,
+      lastModified: product.updatedAt,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    };
+  });
+
+  const articlePages: MetadataRoute.Sitemap = articles.map((article) => ({
+    url: `${SITE_URL}/articles/${article.slug}`,
+    lastModified: article.updatedAt,
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
+
+  return [...staticPages, ...productPages, ...articlePages];
 }

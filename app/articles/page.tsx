@@ -5,11 +5,14 @@ import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { FooterSection } from "@/components/sections/Footer";
 import { prisma } from "@/lib/prisma";
+import { pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Articles | The Only Retreats",
-  description:
-    "Stories from the Himalayas — Ayurveda, heritage, recipes and valley life.",
+  ...pageMetadata(
+    "Himalayan Journal",
+    "Read stories from the Himalayas on Ayurveda, heritage, recipes and the valley communities behind our products.",
+    "/articles",
+  ),
 };
 
 export const revalidate = 60;

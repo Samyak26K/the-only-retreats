@@ -1,7 +1,16 @@
+import type { Metadata } from "next";
+
 import { Container } from "@/components/ui/Container";
 import { Divider } from "@/components/ui/Divider";
 import { Heading } from "@/components/ui/Heading";
 import { Section } from "@/components/ui/Section";
+import { pageMetadata } from "@/lib/site";
+
+export const metadata: Metadata = pageMetadata(
+  "Design System",
+  "Explore the responsive layout primitives and visual components used across The Only Retreats website.",
+  "/design-system",
+);
 
 export default function DesignSystemPage() {
   return (

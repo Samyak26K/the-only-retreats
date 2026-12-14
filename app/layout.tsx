@@ -12,6 +12,7 @@ import { PageLoader } from "@/components/shared/PageLoader";
 import { ScrollToTop } from "@/components/shared/ScrollToTop";
 import { SmoothScroll } from "@/components/shared/SmoothScroll";
 import { warmupDb } from "@/lib/db-warmup";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { AppProviders } from "@/providers/app-providers";
 
 import "@/styles/globals.css";
@@ -45,10 +46,10 @@ const sanskritFont = Tiro_Devanagari_Sanskrit({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://theonlyretreats.com"),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "The Only Retreats | Himalayan Origins, Heritage & Nourishment",
-    template: `%s | The Only Retreats`,
+    default: `${SITE_NAME} | Himalayan Heritage & Nourishment`,
+    template: "%s | The Only Retreats",
   },
   description:
     "Authentic Himalayan nourishment — raw honey, Bilona ghee, Shilajit and heritage foods sourced directly from high-altitude valleys. Not mass produced. Only preserved.",
@@ -62,30 +63,18 @@ export const metadata: Metadata = {
     "Ladakhi Shilajit",
   ],
   openGraph: {
-    title: "The Only Retreats | Himalayan Origins, Heritage & Nourishment",
+    title: `${SITE_NAME} | Himalayan Heritage & Nourishment`,
     description:
       "Authentic Himalayan nourishment sourced directly from high-altitude valleys. Not mass produced. Only preserved.",
-    url: "https://theonlyretreats.com",
-    siteName: "The Only Retreats",
+    siteName: SITE_NAME,
+    locale: "en_IN",
     type: "website",
-    images: [
-      {
-        url: "/images/og/og-homepage.webp",
-        width: 1200,
-        height: 630,
-        alt: "The Only Retreats — Ancient Himalayan Nourishment",
-      },
-    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "The Only Retreats | Himalayan Origins, Heritage & Nourishment",
+    title: `${SITE_NAME} | Himalayan Heritage & Nourishment`,
     description:
       "Authentic Himalayan nourishment. Not mass produced. Only preserved.",
-    images: ["/images/og/og-homepage.webp"],
-  },
-  alternates: {
-    canonical: "https://theonlyretreats.com",
   },
   robots: {
     index: true,
@@ -98,9 +87,9 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  verification: {
-    google: "ADD_YOUR_GOOGLE_VERIFICATION_CODE_HERE",
-  },
+  ...(process.env.GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
+    : {}),
 };
 
 export default function RootLayout({
