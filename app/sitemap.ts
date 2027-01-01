@@ -6,16 +6,36 @@ import { valleys } from "@/lib/content/valleys";
 
 export const revalidate = 3600;
 
+/** Runs a query for the sitemap; on failure logs it and returns no rows. */
+async function rowsOrEmpty<T>(
+  label: string,
+  query: () => Promise<T[]>,
+): Promise<T[]> {
+  try {
+    return await query();
+  } catch (error) {
+    console.error(
+      `[sitemap] ${label} query failed; omitting those URLs`,
+      error,
+    );
+    return [];
+  }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [products, articles] = await Promise.all([
-    prisma.product.findMany({
-      where: { status: "ACTIVE" },
-      select: { slug: true, updatedAt: true, brand: true },
-    }),
-    prisma.article.findMany({
-      where: { status: "PUBLISHED" },
-      select: { slug: true, updatedAt: true },
-    }),
+    rowsOrEmpty("products", () =>
+      prisma.product.findMany({
+        where: { status: "ACTIVE" },
+        select: { slug: true, updatedAt: true, brand: true },
+      }),
+    ),
+    rowsOrEmpty("articles", () =>
+      prisma.article.findMany({
+        where: { status: "PUBLISHED" },
+        select: { slug: true, updatedAt: true },
+      }),
+    ),
   ]);
 
   const staticPaths = [
